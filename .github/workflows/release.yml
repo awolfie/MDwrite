@@ -1,0 +1,99 @@
+name: Release
+
+# Push a tag like v0.1.0 (matching package.json "version") to build installers for
+# Windows, macOS and Linux and publish them as a GitHub Release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  # Create the draft once, so the three build jobs don't race to create duplicates.
+  draft:
+    name: Create draft release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tag matches package.json
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $version" >&2
+            exit 1
+          fi
+      - name: Create draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # This version's section of CHANGELOG.md ("## 0.2.0" up to the next "## ") goes first;
+          # the app's "What's new" button opens these notes.
+          changes="$(awk -v head="## ${GITHUB_REF_NAME#v}" '$0 == head { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md)"
+          {
+            if [ -n "$changes" ]; then
+              echo "## What's new"
+              echo "$changes"
+              echo
+            fi
+            cat <<'EOF'
+          ## Downloads
+          - Windows: `MDwrite-*-win-x64.exe` for most PCs, `-win-arm64.exe` for Windows on ARM (`-win.exe` contains both), or the `.zip`
+          - macOS: `.dmg` (x64 for Intel, arm64 for Apple Silicon)
+          - Linux: `.AppImage` or `.deb`
+
+          ## Installing and updating
+          - Windows: to update, run the new installer over the old version. There's no need to uninstall first. Your settings, recent files and pinned icons are kept, and it installs into the same folder.
+          - macOS: drag the new MDwrite into Applications and replace the old one.
+          - Linux: install the new `.deb` over the old one, or replace the old `.AppImage` file with the new one.
+
+          After an update, MDwrite shows a one-time note with a link to these release notes.
+
+          MDwrite is a personal project, shared as is (MIT license, no warranty). Fixes and updates may come, but they aren't promised.
+
+          The builds are not code-signed. On Windows, SmartScreen asks for confirmation (More info, then Run anyway).
+          On macOS, right-click the app and choose Open, or run `xattr -cr /Applications/MDwrite.app`.
+          EOF
+          } > release-notes.md
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" \
+            --draft --title "MDwrite ${GITHUB_REF_NAME#v}" --generate-notes --notes-file release-notes.md
+
+  build:
+    name: Build (${{ matrix.os }})
+    needs: draft
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            flag: --win
+          - os: macos-latest
+            flag: --mac
+          - os: ubuntu-latest
+            flag: --linux
+    env:
+      # Build unsigned macOS apps (no certificate in CI).
+      CSC_IDENTITY_AUTO_DISCOVERY: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Uploads the installers into the draft release for this tag.
+      - run: npx electron-builder ${{ matrix.flag }} --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest

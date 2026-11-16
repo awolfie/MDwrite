@@ -1,0 +1,39 @@
+# Changelog
+
+The release workflow copies the section for each version to the top of its GitHub release notes, which is
+the page MDwrite's "What's new" button opens after an update.
+
+## 0.3.0
+
+- **Changes by other programs:** when an open file is changed on disk (by another editor, git, a sync tool…), MDwrite offers to reload it. If you also have unsaved changes, you can compare the two versions line by line, keep yours, load theirs, or save yours as a copy first. Saving never silently overwrites someone else's change, and AutoSave waits. Reloading can be undone with Ctrl+Z.
+- **File > Reload from Disk** reloads a document on demand.
+- If a file you have open is deleted or moved, your text stays open and is marked unsaved.
+- **Print preview:** File > Print (Ctrl+P) now shows your pages as they'll print, like Word, with paper size (Letter, A4, Legal) and orientation. PDF export uses the same settings.
+- Display equations no longer print with scroll arrows beside them.
+
+## 0.2.0
+
+**GitHub features**
+- **Alerts:** `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` show as coloured callouts. Add one from Insert > Alert, or type `[!NOTE]` and a space.
+- **Footnotes:** `[^1]` with the note at the end. Insert > Footnote (Ctrl+Alt+F) adds one, and double-clicking a reference jumps to its note.
+- **Math:** `$x^2$` inline and `$$ … $$` or ```` ```math ```` blocks, drawn as equations. Insert > Equation, or type `$x^2$`.
+- **Mermaid diagrams:** ```` ```mermaid ```` blocks are drawn as diagrams. Insert > Diagram adds a starter flowchart.
+- **HTML shown the way GitHub shows it:** a `<br>` on its own line is an empty line, and `<details>`, `<img width>` and centred paragraphs display properly. Subscript, superscript and `<kbd>` keys are formatting with buttons on the Home tab.
+- Exported HTML and PDF include all of the above.
+
+**Pictures**
+- Crop, rotate 90°, resize (drag a corner or use Size), Reset Picture and alt text, on the new Picture Format tab. The original file is never changed.
+- Resizing keeps the full-resolution picture, so screenshots stay sharp. A resized picture is saved as `<img src="…" width="…">`, as on GitHub.
+
+**Working with documents**
+- **Navigation Pane** (View > Navigation Pane): click a heading to jump to it.
+- **Ctrl+click a link** to follow it: web links open in your browser, `#heading` links jump to the heading, and links to other Markdown files open them.
+- **Pasting Markdown from Visual Studio, VS Code and other code editors** now pastes formatted text instead of one big code block.
+- The **Paste** button on the ribbon works.
+- Saving no longer adds unnecessary backslashes to text you edit: "2 * 3", `snake_case`, `[[links]]` and "$5" stay as typed.
+
+**Updating:** run the new installer over the old one. Your settings, recent files and pinned icons are kept. After an update, MDwrite shows a one-time note linking to these release notes.
+
+## 0.1.0
+
+First release: Word-style WYSIWYG Markdown editing with a ribbon, tabs, find and replace, tables, checklists, pictures, spell check, dark mode, autosave and crash recovery, paste from Word and web pages, and export to PDF and HTML.

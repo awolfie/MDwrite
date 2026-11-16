@@ -1,0 +1,757 @@
+/* ==========================================================================
+   MDwrite - document content (.page > .ProseMirror.md-doc)
+   Word 365 default look: Aptos/Calibri 11pt, 1.5 line height
+   ========================================================================== */
+
+:root {
+  --doc-heading: #0f4761;
+  --doc-heading-muted: #595959;
+  --doc-rule: #bfbfbf;
+  --doc-code-bg: #f5f5f5;
+  --doc-quote-rule: #a6a6a6;
+  --doc-raw-bg: rgba(127, 127, 127, 0.1);
+  --doc-raw-border: rgba(127, 127, 127, 0.55);
+  --doc-frontmatter-bg: rgba(43, 87, 154, 0.08);
+  --doc-link: #0563c1;
+  --doc-table-border: #bfbfbf;
+  --search-match-bg: #fff100;
+  --search-current-bg: #ff9632;
+  --doc-selection: #b4d7ff;
+}
+
+:root[data-theme="dark"] {
+  --doc-heading: #7fb2d6;
+  --doc-heading-muted: #a6a6a6;
+  --doc-rule: #5a5a5a;
+  --doc-code-bg: #2a2a2a;
+  --doc-quote-rule: #6b6b6b;
+  --doc-raw-bg: rgba(127, 127, 127, 0.14);
+  --doc-frontmatter-bg: rgba(111, 155, 224, 0.12);
+  --doc-link: #6fa8ff;
+  --doc-table-border: #555555;
+  --search-match-bg: #6b5f00;
+  --search-current-bg: #b85c00;
+  --doc-selection: #264f78;
+}
+
+.ProseMirror {
+  position: relative;
+  min-height: 100%;
+  min-width: 0;
+  outline: none;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0;
+  -webkit-user-select: text;
+  user-select: text;
+  caret-color: var(--text);
+  font-family: var(--doc-font);
+  font-size: 11pt;
+  line-height: 1.5;
+  color: var(--text);
+
+  ::selection {
+    background: var(--doc-selection);
+  }
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+
+  /* ---- Paragraphs & headings ---------------------------------------- */
+
+  p {
+    margin: 0 0 8pt;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 12pt 0 4pt;
+    font-family: var(--doc-font);
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--doc-heading);
+    break-after: avoid;
+  }
+
+  h1 {
+    margin-top: 18pt;
+    font-size: 20pt;
+  }
+  h2 {
+    font-size: 16pt;
+  }
+  h3 {
+    font-size: 14pt;
+  }
+  h4 {
+    font-size: 12pt;
+    font-style: italic;
+  }
+  h5 {
+    font-size: 11pt;
+  }
+  h6 {
+    font-size: 11pt;
+    font-style: italic;
+    color: var(--doc-heading-muted);
+  }
+
+  > :first-child,
+  > :first-child:is(h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, pre, table) {
+    margin-top: 0;
+  }
+
+  strong,
+  b {
+    font-weight: 700;
+  }
+
+  s,
+  del,
+  strike {
+    text-decoration: line-through;
+  }
+
+  /* ---- Lists ---------------------------------------------------------- */
+
+  ul,
+  ol {
+    margin: 0 0 8pt;
+    padding-left: 24pt;
+
+    ul,
+    ol {
+      margin: 0;
+    }
+  }
+
+  li {
+    margin: 0;
+
+    > p {
+      margin: 0;
+    }
+    > p + p {
+      margin-top: 4pt;
+    }
+  }
+
+  ul[data-type="taskList"] {
+    list-style: none;
+    padding-left: 4pt;
+
+    ul[data-type="taskList"] {
+      padding-left: 20pt;
+    }
+
+    /* TipTap's task item node view doesn't set data-type on the <li>. */
+    > li {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+
+      > label {
+        flex: none;
+        margin-top: 0.3em;
+        -webkit-user-select: none;
+        user-select: none;
+
+        input[type="checkbox"] {
+          width: 14px;
+          height: 14px;
+          margin: 0;
+          accent-color: var(--accent);
+          vertical-align: top;
+        }
+      }
+
+      > div {
+        flex: 1;
+        min-width: 0;
+      }
+
+      &[data-checked="true"] > div {
+        color: var(--muted);
+      }
+    }
+  }
+
+  /* ---- Blockquote ----------------------------------------------------- */
+
+  blockquote {
+    margin: 0 0 8pt;
+    padding: 0 0 0 12pt;
+    border-left: 3px solid var(--doc-quote-rule);
+    color: var(--muted);
+    font-style: italic;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  /* ---- Code ----------------------------------------------------------- */
+
+  code {
+    font-family: var(--mono-font);
+    font-size: 0.9em;
+    padding: 0.1em 0.3em;
+    border-radius: 3px;
+    background: rgba(127, 127, 127, 0.15);
+  }
+
+  pre {
+    margin: 0 0 8pt;
+    padding: 8pt 10pt;
+    font-family: var(--mono-font);
+    font-size: 10pt;
+    line-height: 1.4;
+    background: var(--doc-code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    white-space: pre;
+    overflow-x: auto;
+    tab-size: 4;
+
+    code {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      font-size: inherit;
+      color: inherit;
+    }
+  }
+
+  /* ---- Rule, links, images ------------------------------------------- */
+
+  hr {
+    height: 0;
+    margin: 12pt 0;
+    border: none;
+    border-top: 1px solid var(--doc-rule);
+
+    &.ProseMirror-selectednode {
+      border-top-color: var(--accent);
+      outline: 1px solid var(--accent);
+      outline-offset: 2px;
+    }
+  }
+
+  a {
+    color: var(--doc-link);
+    text-decoration: underline;
+    cursor: text;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+
+    &.ProseMirror-selectednode {
+      outline: 2px solid var(--accent);
+    }
+  }
+
+  /* ---- Tables --------------------------------------------------------- */
+
+  .tableWrapper {
+    margin: 0 0 8pt;
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: collapse;
+    table-layout: auto;
+    width: auto;
+    min-width: 30%;
+    margin: 0 0 8pt;
+    overflow: hidden;
+
+    .tableWrapper > & {
+      margin: 0;
+    }
+
+    td,
+    th {
+      position: relative;
+      min-width: 3em;
+      padding: 4pt 6pt;
+      border: 1px solid var(--doc-table-border);
+      vertical-align: top;
+      box-sizing: border-box;
+
+      > * {
+        margin-bottom: 0;
+      }
+      p {
+        margin: 0;
+      }
+      p + p {
+        margin-top: 4pt;
+      }
+    }
+
+    th {
+      font-weight: 600;
+      text-align: left;
+      background: rgba(127, 127, 127, 0.12);
+    }
+
+    .selectedCell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: rgba(43, 87, 154, 0.18);
+      pointer-events: none;
+    }
+
+    .column-resize-handle {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      bottom: -2px;
+      width: 4px;
+      z-index: 3;
+      background: var(--accent);
+      pointer-events: none;
+    }
+  }
+
+  &.resize-cursor {
+    cursor: col-resize;
+  }
+
+  /* ---- Preserved raw Markdown ---------------------------------------- */
+
+  .md-raw {
+    font-family: var(--mono-font);
+    font-size: 10pt;
+    line-height: 1.4;
+    color: var(--muted);
+    border-radius: 3px;
+    border: 1px dashed var(--doc-raw-border);
+    background: repeating-linear-gradient(
+      135deg,
+      var(--doc-raw-bg) 0 6px,
+      transparent 6px 12px
+    );
+  }
+
+  .md-raw-block,
+  .md-front-matter {
+    display: block;
+    white-space: pre-wrap;
+    padding: 6pt 8pt;
+    margin: 0 0 8pt;
+  }
+
+  .md-front-matter {
+    border-style: solid;
+    border-color: var(--doc-raw-border);
+    background: var(--doc-frontmatter-bg);
+
+    &::before {
+      content: "Document properties";
+      display: block;
+      margin-bottom: 4px;
+      font-family: var(--ui-font);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  }
+
+  .md-raw-inline {
+    display: inline;
+    padding: 0 2px;
+  }
+
+  .ProseMirror-selectednode:is(.md-raw, .md-raw-block, .md-front-matter, .md-raw-inline, .md-html) {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  /* Raw HTML rendered like GitHub does; a faint outline on hover says it isn't editable text. */
+  .md-html {
+    border-radius: 3px;
+    cursor: default;
+  }
+  .md-html-block {
+    display: block;
+    margin: 0 0 8pt;
+  }
+  .md-html-block > :first-child { margin-top: 0; }
+  .md-html-block > :last-child { margin-bottom: 0; }
+  .md-html:hover {
+    outline: 1px dashed var(--doc-raw-border);
+    outline-offset: 1px;
+  }
+  .md-html [align='center'] { text-align: center; }
+  .md-html [align='right'] { text-align: right; }
+  .md-html img { max-width: 100%; }
+  .md-html details > summary { cursor: default; font-weight: 600; }
+  .md-html kbd,
+  .md-doc kbd {
+    font-family: var(--mono-font);
+    font-size: 0.85em;
+    padding: 1px 5px;
+    border: 1px solid var(--doc-raw-border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--doc-code-bg, transparent);
+  }
+
+  /* A <br> on its own line: an empty line, as on GitHub. Marked only on hover/selection. */
+  .md-html-spacer {
+    margin: 0;
+  }
+  .md-html-spacer:is(:hover, .ProseMirror-selectednode)::after {
+    content: '↵ <br>';
+    position: absolute;
+    margin-top: -1.2em;
+    font: 8pt var(--mono-font);
+    color: var(--muted);
+  }
+
+  /* ---- Find highlights ------------------------------------------------ */
+
+  .search-match {
+    background: var(--search-match-bg);
+    color: inherit;
+  }
+
+  .search-match-current {
+    background: var(--search-current-bg);
+  }
+
+  /* ---- Placeholder ---------------------------------------------------- */
+
+  p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--muted);
+    opacity: 0.8;
+    pointer-events: none;
+  }
+
+  &.ProseMirror-hideselection {
+    caret-color: transparent;
+    *::selection {
+      background: transparent;
+    }
+  }
+}
+
+/* ProseMirror core: selected nodes, gap cursor, drop cursor ------------- */
+
+.ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+}
+
+li.ProseMirror-selectednode {
+  outline: none;
+}
+
+li.ProseMirror-selectednode::after {
+  content: "";
+  position: absolute;
+  inset: -2px -2px -2px -32px;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+}
+
+.ProseMirror-gapcursor {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  margin: 0;
+
+  &::after {
+    content: "";
+    display: block;
+    position: absolute;
+    top: -2px;
+    width: 20px;
+    border-top: 1px solid var(--text);
+    animation: ProseMirror-cursor-blink 1.1s steps(2, start) infinite;
+  }
+}
+
+@keyframes ProseMirror-cursor-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+.ProseMirror-focused .ProseMirror-gapcursor {
+  display: block;
+}
+
+/* Large documents: skip rendering of off-screen blocks ------------------- */
+
+.ProseMirror.large-doc > * {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2em;
+}
+
+/* Print: light colours, only the page ----------------------------------- */
+
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    --text: #000;
+    --page-bg: #fff;
+    --muted: #595959;
+    --border: #d0d0d0;
+    --doc-heading: #0f4761;
+    --doc-heading-muted: #595959;
+    --doc-rule: #bfbfbf;
+    --doc-code-bg: #f5f5f5;
+    --doc-link: #0563c1;
+    --doc-table-border: #bfbfbf;
+    --doc-quote-rule: #a6a6a6;
+  }
+
+  .ProseMirror {
+    color: #000;
+    overflow: visible;
+  }
+
+  .ProseMirror .search-match,
+  .ProseMirror .search-match-current {
+    background: none;
+  }
+
+  .ProseMirror pre {
+    white-space: pre-wrap;
+    break-inside: avoid;
+  }
+
+  .ProseMirror table,
+  .ProseMirror tr,
+  .ProseMirror img {
+    break-inside: avoid;
+  }
+
+  .ProseMirror .tableWrapper {
+    overflow: visible;
+  }
+}
+
+/* ---------- Pictures: selection frame and resize handles ---------- */
+.ProseMirror .md-image {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  vertical-align: bottom;
+}
+.ProseMirror .md-image img {
+  max-width: 100%;
+  height: auto;
+}
+.ProseMirror .md-image.ProseMirror-selectednode {
+  outline: 1px solid var(--accent);
+}
+.ProseMirror .md-image.ProseMirror-selectednode img {
+  outline: none;
+}
+.md-image-handle {
+  display: none;
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--page-bg);
+  z-index: 2;
+}
+.md-image.ProseMirror-selectednode .md-image-handle {
+  display: block;
+}
+.md-image-handle[data-corner='nw'] { left: -6px; top: -6px; cursor: nwse-resize; }
+.md-image-handle[data-corner='ne'] { right: -6px; top: -6px; cursor: nesw-resize; }
+.md-image-handle[data-corner='sw'] { left: -6px; bottom: -6px; cursor: nesw-resize; }
+.md-image-handle[data-corner='se'] { right: -6px; bottom: -6px; cursor: nwse-resize; }
+
+/* ---------- GitHub-style alerts (callouts) ---------- */
+:root {
+  --alert-note: #0969da;
+  --alert-tip: #1a7f37;
+  --alert-important: #8250df;
+  --alert-warning: #9a6700;
+  --alert-caution: #d1242f;
+}
+:root[data-theme="dark"] {
+  --alert-note: #4493f8;
+  --alert-tip: #3fb950;
+  --alert-important: #ab7df8;
+  --alert-warning: #d29922;
+  --alert-caution: #f85149;
+}
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    --alert-note: #0969da;
+    --alert-tip: #1a7f37;
+    --alert-important: #8250df;
+    --alert-warning: #9a6700;
+    --alert-caution: #d1242f;
+  }
+}
+
+.ProseMirror .md-alert {
+  --alert-color: var(--alert-note);
+  --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
+  margin: 0 0 8pt;
+  padding: 0.5em 1em;
+  border-left: 0.25em solid var(--alert-color);
+  color: inherit;
+  font-style: normal;
+  break-inside: avoid;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+/* Title = icon + word in ONE pseudo-element. The coloured background layer exists only in the
+   1em icon square and is shaped by the icon mask; a second, opaque mask layer keeps the text
+   (which is drawn in the same colour) visible. */
+.ProseMirror .md-alert::before {
+  content: "Note";
+  display: block;
+  box-sizing: border-box;
+  padding-left: 1.5em;
+  margin-bottom: 0.5em;
+  color: var(--alert-color);
+  font-weight: 500;
+  line-height: 1.25;
+  background: linear-gradient(var(--alert-color), var(--alert-color)) 0 50% / 1em 1em no-repeat;
+  -webkit-mask: var(--alert-icon) 0 50% / 1em 1em no-repeat,
+    linear-gradient(#000, #000) 1.5em 0 / calc(100% - 1.5em) 100% no-repeat;
+  mask: var(--alert-icon) 0 50% / 1em 1em no-repeat,
+    linear-gradient(#000, #000) 1.5em 0 / calc(100% - 1.5em) 100% no-repeat;
+  user-select: none;
+  pointer-events: none;
+}
+.ProseMirror .md-alert > :first-child { margin-top: 0; }
+.ProseMirror .md-alert > :last-child { margin-bottom: 0; }
+
+.ProseMirror .md-alert-note { --alert-color: var(--alert-note); }
+.ProseMirror .md-alert-tip {
+  --alert-color: var(--alert-tip);
+  --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5'/%3E%3Cpath d='M9 18h6'/%3E%3Cpath d='M10 22h4'/%3E%3C/svg%3E");
+}
+.ProseMirror .md-alert-important {
+  --alert-color: var(--alert-important);
+  --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3Cpath d='M12 7v2'/%3E%3Cpath d='M12 13h.01'/%3E%3C/svg%3E");
+}
+.ProseMirror .md-alert-warning {
+  --alert-color: var(--alert-warning);
+  --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
+}
+.ProseMirror .md-alert-caution {
+  --alert-color: var(--alert-caution);
+  --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16h.01'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z'/%3E%3C/svg%3E");
+}
+.ProseMirror .md-alert-note::before { content: "Note"; }
+.ProseMirror .md-alert-tip::before { content: "Tip"; }
+.ProseMirror .md-alert-important::before { content: "Important"; }
+.ProseMirror .md-alert-warning::before { content: "Warning"; }
+.ProseMirror .md-alert-caution::before { content: "Caution"; }
+
+.ProseMirror .md-alert.ProseMirror-selectednode {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- Footnotes (GitHub `[^1]`) ---------------------------------------- */
+
+.md-doc .md-fnref {
+  color: var(--accent);
+  font-size: 0.75em;
+  cursor: pointer;
+  padding: 0 1px;
+}
+.md-doc .md-fnref::before { content: '['; }
+.md-doc .md-fnref::after { content: ']'; }
+
+.md-doc .md-footnote {
+  position: relative;
+  font-size: 0.9em;
+  color: var(--muted);
+  padding-left: 2.2em;
+  margin: 0 0 6pt;
+}
+.md-doc .md-footnote::before {
+  content: attr(data-footnote) '.';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+
+/* ---- Code blocks with a preview (```math, $$; ```mermaid) ------------------ */
+
+/* The source shows only while the caret is in the block; otherwise just the preview. */
+.md-doc .md-code.md-has-preview:not(.md-editing) > pre {
+  display: none;
+}
+.md-doc .md-code-preview {
+  margin: 0 0 8pt;
+  padding: 4pt;
+  border-radius: 4px;
+  cursor: text;
+  overflow-x: auto;
+  text-align: center;
+}
+.md-doc .md-code-preview:hover {
+  outline: 1px dashed var(--doc-raw-border);
+}
+.md-doc .md-code.md-editing > pre {
+  margin-bottom: 4pt;
+}
+.md-doc .md-code-preview[data-empty]::before {
+  content: attr(data-empty);
+  color: var(--muted);
+  font-style: italic;
+}
+.md-doc .md-code-preview.md-preview-error {
+  color: #c42b1c;
+  font: 9pt var(--mono-font);
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+/* Inline equation */
+.md-doc .md-math {
+  padding: 0 1px;
+  border-radius: 3px;
+  cursor: default;
+}
+.md-doc .md-math:hover {
+  outline: 1px dashed var(--doc-raw-border);
+}
+.md-doc .md-math.ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+}
+
+/* Mermaid diagrams are drawn for a light background; keep them on white in dark mode. */
+.md-doc .md-code-preview[data-kind='mermaid']:not(.md-preview-error):not([data-empty]) {
+  background: #fff;
+}
+.md-doc .md-code-preview[data-kind='mermaid'] svg {
+  max-width: 100%;
+  height: auto;
+}

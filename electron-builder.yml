@@ -1,0 +1,83 @@
+# electron-builder configuration for MDwrite.
+# Unsigned macOS builds: CI sets CSC_IDENTITY_AUTO_DISCOVERY=false.
+appId: io.github.awolfie.mdwrite
+productName: MDwrite
+copyright: Copyright (c) 2026 awolfie
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - out/**/*
+  - package.json
+  - "!**/*.map"
+  - "!**/*.{ts,tsx,md}"
+  - "!**/{test,tests,__tests__}/**"
+  - "!node_modules/**/{test,tests,__tests__,docs,example,examples}/**"
+
+asar: true
+
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+
+fileAssociations:
+  - ext:
+      - md
+      - markdown
+      - mdown
+      - mkd
+      - mkdn
+    name: Markdown Document
+    description: Markdown Document
+    mimeType: text/markdown
+    role: Editor
+
+win:
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+
+mac:
+  icon: build/icon.png
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64, arm64]
+
+dmg:
+  sign: false
+
+linux:
+  icon: build/icon.png
+  category: Office
+  synopsis: Word-like WYSIWYG Markdown editor
+  description: MDwrite is a Word-like WYSIWYG Markdown editor. Files on disk are always plain Markdown.
+  maintainer: awolfie <awolfie@users.noreply.github.com>
+  mimeTypes:
+    - text/markdown
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+
+publish:
+  provider: github
+  owner: awolfie
+  repo: MDwrite
