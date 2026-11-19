@@ -23,7 +23,7 @@ steps. Last updated 2026-10-28.
 | Word shortcuts, Markdown input rules | Done | Smoke test (partial: headings, checklist, bold, Ctrl+S/F/N) |
 | Paste cleaner (Word/Google Docs/web) | Done | `tests/paste-clean.test.ts`; not tried with a real Word clipboard |
 | Export HTML renderer | Done | `tests/export.test.ts` |
-| Find & replace | Done | `tests/find-replace.test.ts` + smoke |
+| Find & replace (current match centred in the window) | Done | `tests/find-replace.test.ts` + smoke; centring checked by hand in the built app |
 | CI (typecheck, tests, build, xvfb smoke, installers) and release workflow | Running on GitHub | v0.1.0 released. The last pushed commit (135742c) failed one smoke check (Table tab, a timing race), fixed locally since; not yet pushed |
 | Picture editing (crop, rotate 90°, resize, reset, alt text) | Done | `tests/image-recipe.test.ts`, `tests/image-edit-main.test.ts`, smoke test |
 | GitHub alerts | Done | `tests/alerts.test.ts`, smoke test |

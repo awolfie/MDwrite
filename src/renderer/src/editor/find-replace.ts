@@ -3,6 +3,7 @@ import type { Mark, Node as PMNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
 import type { EditorState, Transaction } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
+import type { EditorView } from '@tiptap/pm/view'
 
 export interface FindReplaceResult {
   from: number
@@ -67,9 +68,13 @@ interface FindReplacePluginState {
   currentIndex: number
   truncated: boolean
   decorations: DecorationSet
+  /** Bumped whenever the current match should be scrolled to the centre of the viewport. */
+  scrollSeq: number
 }
 
 interface FindReplaceMeta {
+  /** Centre the current match in the viewport after this transaction. */
+  scroll?: boolean
   term?: string
   caseSensitive?: boolean
   wholeWord?: boolean
@@ -181,6 +186,38 @@ function getPluginState(state: EditorState): FindReplacePluginState | undefined 
   return findReplaceKey.getState(state)
 }
 
+function scrollContainer(el: HTMLElement): HTMLElement {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const { overflowY } = getComputedStyle(p)
+    if ((overflowY === 'auto' || overflowY === 'scroll') && p.scrollHeight > p.clientHeight) return p
+  }
+  return (document.scrollingElement as HTMLElement | null) ?? document.documentElement
+}
+
+/**
+ * Scroll so the match sits in the vertical centre of the editor's scroll container.
+ * ProseMirror's own `scrollIntoView` is skipped while focus is outside the editor
+ * (e.g. in the find box), and it only scrolls minimally anyway. The browser clamps
+ * scrollTop, so matches near the top or bottom of the document go as far as they can.
+ */
+function centerMatch(view: EditorView, match: FindReplaceResult): void {
+  let top: number
+  let bottom: number
+  try {
+    const a = view.coordsAtPos(match.from, 1)
+    const b = view.coordsAtPos(match.to, -1)
+    top = Math.min(a.top, b.top)
+    bottom = Math.max(a.bottom, b.bottom)
+  } catch {
+    return
+  }
+  const container = scrollContainer(view.dom)
+  const isRoot = container === document.scrollingElement || container === document.documentElement
+  const box = isRoot ? { top: 0, height: window.innerHeight } : container.getBoundingClientRect()
+  const delta = (top + bottom) / 2 - (box.top + box.height / 2)
+  if (Math.abs(delta) > 1) container.scrollTop += delta
+}
+
 export const FindReplace = Extension.create<Record<string, never>, FindReplaceStorage>({
   name: 'findReplace',
 
@@ -202,7 +239,7 @@ export const FindReplace = Extension.create<Record<string, never>, FindReplaceSt
     const selectMatch = (tr: Transaction, index: number) => {
       const match = storage.results[index]
       tr.setSelection(TextSelection.create(tr.doc, match.from, match.to))
-      tr.setMeta(findReplaceKey, { currentIndex: index } satisfies FindReplaceMeta)
+      tr.setMeta(findReplaceKey, { currentIndex: index, scroll: true } satisfies FindReplaceMeta)
       tr.scrollIntoView()
     }
 
@@ -210,7 +247,7 @@ export const FindReplace = Extension.create<Record<string, never>, FindReplaceSt
       setSearchTerm:
         (term) =>
         ({ tr, dispatch }) => {
-          if (dispatch) tr.setMeta(findReplaceKey, { term } satisfies FindReplaceMeta)
+          if (dispatch) tr.setMeta(findReplaceKey, { term, scroll: true } satisfies FindReplaceMeta)
           return true
         },
 
@@ -218,7 +255,7 @@ export const FindReplace = Extension.create<Record<string, never>, FindReplaceSt
         (options) =>
         ({ tr, dispatch }) => {
           if (dispatch) {
-            const meta: FindReplaceMeta = {}
+            const meta: FindReplaceMeta = { scroll: true }
             if (options.caseSensitive !== undefined) meta.caseSensitive = options.caseSensitive
             if (options.wholeWord !== undefined) meta.wholeWord = options.wholeWord
             tr.setMeta(findReplaceKey, meta)
@@ -266,7 +303,7 @@ export const FindReplace = Extension.create<Record<string, never>, FindReplaceSt
             tr.setSelection(TextSelection.create(tr.doc, results[next].from, results[next].to))
             tr.scrollIntoView()
           }
-          tr.setMeta(findReplaceKey, { advanceTo: after } satisfies FindReplaceMeta)
+          tr.setMeta(findReplaceKey, { advanceTo: after, scroll: true } satisfies FindReplaceMeta)
           return true
         },
 
@@ -321,7 +358,8 @@ export const FindReplace = Extension.create<Record<string, never>, FindReplaceSt
             results: [],
             currentIndex: -1,
             truncated: false,
-            decorations: DecorationSet.empty
+            decorations: DecorationSet.empty,
+            scrollSeq: 0
           }),
 
           apply(tr, prev) {
@@ -368,7 +406,8 @@ export const FindReplace = Extension.create<Record<string, never>, FindReplaceSt
               results,
               currentIndex,
               truncated,
-              decorations: buildDecorations(tr.doc, results, currentIndex)
+              decorations: buildDecorations(tr.doc, results, currentIndex),
+              scrollSeq: meta?.scroll ? prev.scrollSeq + 1 : prev.scrollSeq
             }
           }
         },
@@ -377,9 +416,13 @@ export const FindReplace = Extension.create<Record<string, never>, FindReplaceSt
           const initial = getPluginState(view.state)
           if (initial) sync(initial)
           return {
-            update(v) {
+            update(v, prevState) {
               const ps = getPluginState(v.state)
-              if (ps) sync(ps)
+              if (!ps) return
+              sync(ps)
+              const prev = getPluginState(prevState)
+              const match = ps.results[ps.currentIndex]
+              if (match && ps.scrollSeq !== prev?.scrollSeq) centerMatch(v, match)
             }
           }
         },

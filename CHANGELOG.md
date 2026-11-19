@@ -3,6 +3,10 @@
 The release workflow copies the section for each version to the top of its GitHub release notes, which is
 the page MDwrite's "What's new" button opens after an update.
 
+## 0.3.1
+
+- **Find** now scrolls to each match and shows it in the middle of the window, as far as the start and end of the document allow. Before, matches were highlighted but the window stayed where it was.
+
 ## 0.3.0
 
 - **Changes by other programs:** when an open file is changed on disk (by another editor, git, a sync tool…), MDwrite offers to reload it. If you also have unsaved changes, you can compare the two versions line by line, keep yours, load theirs, or save yours as a copy first. Saving never silently overwrites someone else's change, and AutoSave waits. Reloading can be undone with Ctrl+Z.

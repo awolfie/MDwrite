@@ -85,7 +85,11 @@ The core promise: *opening and saving a file never corrupts it, and doesn't refo
   is always on: dirty documents are snapshotted 3 s after the last change into
   `userData/recovery/`, removed on save/discard, and offered back after a crash.
 - Find (Ctrl+F) and Replace (Ctrl+H) in one docked bar; first "Replace" selects the next match,
-  the second replaces it, as in Word's dialog.
+  the second replaces it, as in Word's dialog. The current match is scrolled to the middle of
+  the window (as far as the document's top and bottom allow) whenever it changes: typing in the
+  Find box, Next/Previous, Replace, or changing the options. The find plugin scrolls the
+  editor's scroll container itself, because ProseMirror's `scrollIntoView` does nothing while
+  focus is outside the editor (it is in the Find box) and only scrolls the minimum anyway.
 - Paste notice like Word's: pasted formatting that Markdown can't hold is dropped and a
   message bar lists what was lost (throttled to once per 15 s).
 - Markdown copied from a **code editor** (Visual Studio, VS Code, JetBrains) comes with

@@ -217,3 +217,15 @@ image file names have spaces replaced by `-`.
 - The local v0.3.0 tag was removed at the user's request: 0.3.0 is the version in progress and
   local installers are pre-release builds (`0.3.0-beta.N` via `-c.extraMetadata.version`).
   Nothing was pushed at this point.
+
+## 2026-11-19 — Find centres the current match (0.3.1)
+
+- User report: Find highlighted matches but didn't scroll to them. ProseMirror's
+  `scrollToSelection` returns early when the DOM selection isn't inside the editor, and while
+  finding, focus is in the Find box, so `tr.scrollIntoView()` was a no-op.
+- `find-replace.ts`: commands mark their transaction with `scroll`; the plugin state keeps a
+  `scrollSeq` counter, and the plugin view centres the current match in the nearest scrollable
+  ancestor when it changes. Plain edits don't scroll. The browser clamps `scrollTop`, so matches
+  near the ends of the document go as far as they can.
+- Verified in the built app with a 200-paragraph file: matches land 0 px from centre, the last
+  one is shown with the document scrolled to the bottom. Typecheck, unit tests and smoke pass.
