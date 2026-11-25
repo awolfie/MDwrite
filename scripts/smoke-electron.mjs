@@ -211,6 +211,37 @@ try {
   await shot('03-find')
   await page.keyboard.press('Escape')
 
+  // Help > About MDwrite, then its third-party licenses list.
+  await app.evaluate(({ Menu }) => {
+    const find = (items) => {
+      for (const item of items) {
+        if (/About/.test(item.label)) return item
+        const sub = item.submenu && find(item.submenu.items)
+        if (sub) return sub
+      }
+    }
+    find(Menu.getApplicationMenu().items).click()
+  })
+  const about = page.locator('.about-dialog')
+  check(await about.waitFor({ timeout: 3000 }).then(() => true, () => false), 'Help > About opens the About dialog')
+  const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version
+  check((await about.textContent()).includes(`version ${version}`), 'About shows the version')
+  check((await page.textContent('.about-license')).includes('Permission is hereby granted'), 'About shows the MIT license')
+  await shot('03a-about')
+  await page.click('.about-dialog button:has-text("Third-party licenses")')
+  await page.waitForSelector('.license-entry', { timeout: 5000 }).catch(() => {})
+  const packages = await page.locator('.license-entry').count()
+  check(packages > 50, `third-party licenses listed (${packages} packages)`)
+  await page.fill('.license-filter', 'prosemirror-view')
+  await page.click('.license-entry summary >> nth=0')
+  check(
+    (await page.textContent('.license-entry[open] .license-text')).includes('Copyright'),
+    'opening a package shows its license text'
+  )
+  await shot('03b-licenses')
+  await page.keyboard.press('Escape')
+  check(!(await page.locator('.licenses-dialog').count()), 'Escape closes the licenses dialog')
+
   // Insert tab: 3x2 table from the picker; then contextual Table tab appears.
   await page.click('.ribbon-tab:has-text("Insert")')
   await page.click('button.rb-large[title="Insert a table"]')
@@ -235,7 +266,22 @@ try {
   await page.click('.ribbon-tab.file-tab')
   await page.waitForTimeout(300)
   await shot('06-backstage')
+
+  // File > Info has an About section whose buttons open the About and licenses dialogs on top.
+  await page.click('.backstage-item:has-text("Info")')
+  await page.waitForSelector('.backstage-about', { timeout: 3000 }).catch(() => {})
+  const infoAbout = (await page.textContent('.backstage-about').catch(() => '')) ?? ''
+  check(infoAbout.includes('MDwrite version') && infoAbout.includes('MIT License'), 'File > Info shows the version and license')
+  await shot('06b-info')
+  await page.click('.backstage-buttons button:has-text("Third-party licenses")')
+  check(await page.locator('.licenses-dialog').waitFor({ timeout: 3000 }).then(() => true, () => false), 'Info opens the licenses list')
   await page.keyboard.press('Escape')
+  await page.click('.backstage-buttons button:has-text("About MDwrite")')
+  check(await page.locator('.about-dialog').waitFor({ timeout: 3000 }).then(() => true, () => false), 'Info opens the About dialog')
+  await page.keyboard.press('Escape')
+  check(!(await page.locator('.about-dialog').count()) && (await page.locator('.backstage').isVisible()), 'Esc closes the dialog, leaving File > Info open')
+  await page.keyboard.press('Escape')
+  check(!(await page.locator('.backstage').isVisible()), 'a second Esc closes the File tab')
 
   // Markdown copied from Visual Studio (syntax-coloured HTML in a <pre> plus the plain text),
   // pasted with the ribbon's Paste button: it must be formatted, not one big code block.

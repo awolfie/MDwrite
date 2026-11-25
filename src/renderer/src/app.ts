@@ -19,6 +19,7 @@ import { renderDocumentHtml, slugify } from './export/document-html'
 import type { LostFormatting } from './editor/paste-clean'
 import { hadSettings, settings, saveSettings } from './settings'
 import { Ribbon } from './ui/ribbon'
+import { aboutDialog, licensesDialog, type AboutInfo } from './ui/about-dialog'
 import { Backstage, FindBar, NoticeBar, StatusBar, infoDialog, promptDialog } from './ui/panels'
 import { debounce, h, toast } from './ui/dom'
 import { basename, isAbsolute, join, relativeInside, stripExtension } from './util/path'
@@ -109,7 +110,10 @@ export class App {
       close: () => void this.closeTab(this.active),
       recent: () => api.recentGet(),
       docInfo: () => ({ title: this.active?.title ?? '', path: this.active?.path ?? null }),
-      reveal: (p) => api.revealInFolder(p)
+      reveal: (p) => api.revealInFolder(p),
+      appVersion: () => api.appVersion(),
+      about: () => void this.showAbout(aboutDialog),
+      thirdPartyLicenses: () => void this.showAbout(licensesDialog)
     })
     this.workspace.append(this.findBar.el)
     const body = h('div.body-row', {}, this.nav.el, this.workspace)
@@ -1034,7 +1038,8 @@ export class App {
         const key = e.key.toLowerCase()
         let cmd: MenuCommand | 'link' | 'underline' | 'nextTab' | 'prevTab' | null = null
         if (e.key === 'F12') cmd = 'saveAs'
-        else if (e.key === 'Escape' && !this.backstage.el.hidden) {
+        // Esc closes the File tab, unless it closes a dialog open on top of it.
+        else if (e.key === 'Escape' && !this.backstage.el.hidden && !document.querySelector('.modal-backdrop')) {
           this.backstage.hide()
           e.preventDefault()
           return
@@ -1131,11 +1136,13 @@ export class App {
       case 'togglePageView':
         return this.setPageView(!settings.pageView)
       case 'about':
-        return infoDialog('About MDwrite', [
-          ['MDwrite', 'A Word-style editor for Markdown'],
-          ['File format', 'CommonMark + GitHub Flavored Markdown'],
-          ['Platform', api.platform]
-        ])
+        return void this.showAbout(aboutDialog)
     }
+  }
+
+  /** Help > About, or the buttons on File > Info. */
+  private async showAbout(show: (info: AboutInfo) => void): Promise<void> {
+    const version = await api.appVersion()
+    show({ version, platform: api.platform, openExternal: (url) => api.openExternal(url) })
   }
 }

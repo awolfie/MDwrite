@@ -275,3 +275,31 @@ The core promise: *opening and saving a file never corrupts it, and doesn't refo
 - Word count is debounced (300 ms); recovery snapshots are debounced (3 s); dirty tracking uses
   `doc.eq()`, which short-circuits on shared nodes.
 - Find caps highlighted matches at 10,000.
+
+## About box and third-party licenses
+
+- File > Info has an About MDwrite section (version, copyright) with buttons for the About
+  dialog and the licenses list, since the Help menu is hidden until Alt on Windows/Linux
+  (`autoHideMenuBar`). Dialogs open over the File tab; Esc closes the dialog first.
+- Help > About MDwrite shows the version, copyright and MDwrite's MIT license (`LICENSE`,
+  imported with `?raw`), and opens **Third-party licenses**: every package in the build with its
+  version, license, project link and full license text (plus NOTICE where there is one), with
+  a filter box.
+- Why: the renderer bundles ~120 packages into `out/`, and bundling drops their LICENSE files,
+  while MIT/BSD/ISC/Apache require the notices to travel with copies. electron-builder adds
+  Electron's and Chromium's own files (`LICENSE.electron.txt`, `LICENSES.chromium.html`) next
+  to the executable; the dialog points to the latter.
+- `scripts/third-party-licenses.ts` is a Vite plugin on the renderer build. In `generateBundle`
+  it maps Rollup's module ids to their `node_modules` package and writes
+  `out/renderer/third-party-licenses.js` (an ES module, loaded with `import()` on first use,
+  because `fetch` doesn't work on `file://`). The main process and preload bundle no
+  third-party code; Electron is added explicitly.
+- The build fails if a bundled package has no license, a license outside `ACCEPTED_LICENSES`,
+  or no license text. Corrections go in `OVERRIDES` after checking by hand (khroma has no
+  `license` field but an MIT license file). EPL-2.0 (elkjs, via Mermaid) asks for the source
+  location, so its entry carries a note linking to the elkjs repository.
+- The dev server can't know the bundle in advance, so it serves all production dependencies
+  and skips ones it can't account for.
+- The installer ships only `out/`, not `node_modules`, except that electron-builder used to
+  unpack pdf.js's optional Node canvas (`@napi-rs/canvas-*`, 38 MB of native Skia). The
+  browser build of pdf.js never loads it, so `electron-builder.yml` excludes it.

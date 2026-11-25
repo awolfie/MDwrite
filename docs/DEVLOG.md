@@ -229,3 +229,24 @@ image file names have spaces replaced by `-`.
   near the ends of the document go as far as they can.
 - Verified in the built app with a 200-paragraph file: matches land 0 px from centre, the last
   one is shown with the document scrolled to the bottom. Typecheck, unit tests and smoke pass.
+
+## 2026-11-25 — About box and third-party licenses (0.4.0)
+
+- User question: should MDwrite have an About section with its license and its dependencies'
+  licenses? Yes: bundling strips the packages' LICENSE files from what ships. Details and
+  reasoning in DECISIONS "About box and third-party licenses".
+- `scripts/third-party-licenses.ts` (Vite plugin), `ui/about-dialog.ts`, styles in `app.css`.
+  122 entries (121 bundled packages + Electron): MIT, ISC, BSD, Apache-2.0, one each of
+  Unlicense, EPL-2.0 (elkjs) and MPL-2.0/Apache-2.0 (DOMPurify). argparse, a markdown-it CLI
+  dependency, isn't bundled.
+- Found while checking the installer: `app.asar.unpacked` carried pdf.js's optional
+  `@napi-rs/canvas` native module (38 MB), unused in the renderer. Excluded in
+  `electron-builder.yml`; a `--dir` build confirms it's gone and the licenses file is in the asar.
+- Tests: `tests/third-party-licenses.test.ts`; smoke test opens Help > About, the licenses list,
+  filters it and opens an entry. Across six runs, two failed in unrelated steps (picture crop;
+  sub/sup, Ctrl+click and navigation pane), all timing flakiness that passed on rerun.
+- User couldn't find Help (the menu bar is hidden until Alt on Windows), so File > Info got an
+  About MDwrite section with buttons for both dialogs. Found while testing: the window-level
+  Esc shortcut closed the File tab even with a dialog on top; it now leaves that to the dialog,
+  and dialogs give focus back when they close. File-page buttons got an outline.
+- Released as 0.4.0 (a new feature). Full unit and smoke runs pass.

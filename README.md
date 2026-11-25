@@ -24,6 +24,7 @@ MDwrite lets you edit formatted text live, the way you would in Word: there is n
 - Tables: a grid picker to insert, insert and delete rows and columns, header row, and GFM column alignment.
 - Markdown typing shortcuts: type `# `, `- `, `1. `, `- [ ] `, `> `, ```` ``` ````, `---`, `**bold**`, `*italic*`, `~~strike~~` or `` `code` `` and the formatting is applied as you type.
 - Find and replace, with match case and whole words.
+- File > Info (and Help > About) shows the version and license, and lists the open-source packages MDwrite is built with and their licenses.
 
 **Documents and files**
 

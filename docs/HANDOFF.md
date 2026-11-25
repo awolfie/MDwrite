@@ -30,6 +30,7 @@ steps. Last updated 2026-10-28.
 | GitHub extras: raw HTML shown like GitHub, sub/sup/kbd, footnotes, math (KaTeX), Mermaid | Done | `tests/html-preview.test.ts`, `footnotes`, `math`, `math-editor`, `export` tests; smoke test opens an extras file |
 | Minimal escaping of edited paragraphs | Done | `tests/escaping.test.ts`, CommonMark suite |
 | Paste from code editors (VS, VS Code); ribbon Paste button | Done | `tests/paste-clean.test.ts`, smoke test (VS-style clipboard) |
+| About box, third-party licenses (generated at build time) | Done | `tests/third-party-licenses.test.ts`, smoke test |
 | README, DECISIONS, DEVLOG | Done | |
 
 Run everything:

@@ -16,5 +16,5 @@
     "verbatimModuleSyntax": false,
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "electron.vite.config.ts", "vitest.config.ts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "electron.vite.config.ts", "vitest.config.ts"]
 }

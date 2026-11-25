@@ -3,6 +3,11 @@
 The release workflow copies the section for each version to the top of its GitHub release notes, which is
 the page MDwrite's "What's new" button opens after an update.
 
+## 0.4.0
+
+- **About MDwrite**, on **File > Info** and in the Help menu (press Alt to show the menu bar), shows the version and MDwrite's license, and lists the open-source packages MDwrite is built with, each with its license.
+- MDwrite takes about 38 MB less disk space once installed: it no longer includes a graphics library that the app never uses.
+
 ## 0.3.1
 
 - **Find** now scrolls to each match and shows it in the middle of the window, as far as the start and end of the document allow. Before, matches were highlighted but the window stayed where it was.

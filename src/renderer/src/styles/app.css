@@ -1750,3 +1750,130 @@ html.mod-down .md-doc a[href] {
   width: 32px;
   height: 32px;
 }
+
+/* ---------- About and third-party licenses ---------- */
+.modal.about-dialog {
+  /* Wide enough for the license's 80-column lines. */
+  width: 640px;
+
+  p {
+    margin: 0 0 10px;
+  }
+  .info-table {
+    margin: 4px 0 12px;
+    td:first-child {
+      padding-right: 16px;
+      color: var(--muted);
+    }
+  }
+}
+.about-name {
+  font-size: 14px;
+}
+.about-link {
+  color: var(--accent);
+  cursor: pointer;
+}
+.license-text {
+  margin: 0;
+  padding: 8px 10px;
+  max-height: 200px;
+  overflow: auto;
+  font: 11px/1.45 var(--mono-font);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.license-intro,
+.license-note,
+.license-status,
+.license-count {
+  color: var(--muted);
+}
+.license-intro {
+  margin: 0 0 12px;
+}
+.license-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.license-filter {
+  flex: 1;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--input-bg);
+  color: var(--text);
+  -webkit-user-select: text;
+  user-select: text;
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+}
+.license-list {
+  height: min(52vh, 460px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.license-status {
+  margin: 12px;
+}
+.license-entry {
+  border-bottom: 1px solid var(--border);
+
+  summary {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  summary:hover {
+    background: var(--hover, rgba(127, 127, 127, 0.12));
+  }
+  &[open] summary {
+    font-weight: 600;
+  }
+}
+.license-name {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.license-version,
+.license-id {
+  color: var(--muted);
+  font-weight: normal;
+  white-space: nowrap;
+}
+.license-body {
+  padding: 0 10px 10px;
+
+  p {
+    margin: 0 0 8px;
+  }
+  .license-text + .license-text {
+    margin-top: 8px;
+  }
+}
+.backstage-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* Buttons on File pages (Open file location, About…) look like buttons, not ribbon items. */
+.backstage-content .rb.rb-wide {
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 0 12px;
+}

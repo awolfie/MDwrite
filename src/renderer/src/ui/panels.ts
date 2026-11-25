@@ -2,6 +2,7 @@
 
 import type { Editor } from '@tiptap/core'
 import { ArrowLeft, ChevronDown, ChevronUp, FilePlus, FileText, Globe, X, type IconNode } from 'lucide'
+import { copyrightLine } from './about-dialog'
 import { h, icon } from './dom'
 
 // ---------------------------------------------------------------- find & replace
@@ -319,6 +320,10 @@ export interface BackstageActions {
   recent(): Promise<string[]>
   docInfo(): { title: string; path: string | null }
   reveal(path: string): void
+  appVersion(): Promise<string>
+  /** Open the About dialog (MDwrite's license) or the third-party licenses list over the backstage. */
+  about(): void
+  thirdPartyLicenses(): void
 }
 
 export class Backstage {
@@ -404,6 +409,9 @@ export class Backstage {
       )
     } else if (id === 'info') {
       const info = this.a.docInfo()
+      const version = await this.a.appVersion()
+      const wide = (label: string, fn: () => void) =>
+        h('button.rb.rb-wide', { type: 'button', onclick: fn }, h('span', {}, label))
       c.replaceChildren(
         h('h1', {}, 'Info'),
         h('h2', {}, info.title),
@@ -417,6 +425,19 @@ export class Backstage {
           {},
           'MDwrite saves plain Markdown (CommonMark with GitHub tables, task lists and strikethrough). ' +
             'Fonts, colours, underline, alignment and page layout cannot be stored in Markdown, so MDwrite does not offer them.'
+        ),
+        h('h2', {}, 'About MDwrite'),
+        h(
+          'p.backstage-about',
+          {},
+          `MDwrite version ${version}. ${copyrightLine()}. Free software under the MIT License, ` +
+            'built with open-source packages that have their own licenses.'
+        ),
+        h(
+          'div.backstage-buttons',
+          {},
+          wide('About MDwrite', () => this.a.about()),
+          wide('Third-party licenses', () => this.a.thirdPartyLicenses())
         )
       )
     } else if (id === 'print') {
