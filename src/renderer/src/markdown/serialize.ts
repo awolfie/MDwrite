@@ -127,6 +127,10 @@ const nodes: Record<string, NodeWriter> = {
   footnoteReference(state, node) {
     state.write(`[^${node.attrs.label}]`)
   },
+  cellCheckbox(state, node) {
+    // Only recognised at the start of a table cell (see markdown/cell-checkbox.ts).
+    state.write(node.attrs.checked ? '[x]' : '[ ]')
+  },
   codeBlock(state, node) {
     const text = node.textContent
     if (node.attrs.mathDelimiter === '$$' && node.attrs.language === 'math' && !/\$\$/.test(text)) {

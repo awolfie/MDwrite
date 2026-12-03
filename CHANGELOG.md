@@ -3,6 +3,12 @@
 The release workflow copies the section for each version to the top of its GitHub release notes, which is
 the page MDwrite's "What's new" button opens after an update.
 
+## 0.5.0
+
+- **Checkboxes in tables:** a table cell that starts with `[ ]` or `[x]` shows a checkbox you can click. Type `[ ] ` or `[x] ` at the start of a cell, or use **Checklist** there. It is saved as `[ ]` / `[x]` (GitHub shows that as text), and exported HTML and PDF show checkboxes.
+- Cells that earlier versions saved as `- [x]` show as checkboxes too, and are saved as `[x]` once the table is edited.
+- Typing `- `, `1. `, `# `, `> ` or `---` in a table cell no longer makes a list, heading or quote that turned back into plain text after saving.
+
 ## 0.4.0
 
 - **About MDwrite**, on **File > Info** and in the Help menu (press Alt to show the menu bar), shows the version and MDwrite's license, and lists the open-source packages MDwrite is built with, each with its license.

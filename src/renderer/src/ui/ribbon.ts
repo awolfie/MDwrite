@@ -5,6 +5,7 @@ import type { Editor } from '@tiptap/core'
 import { CellSelection, TableMap } from '@tiptap/pm/tables'
 import { NodeSelection } from '@tiptap/pm/state'
 import type { AlertType } from '../markdown/alerts'
+import { inCheckboxCell } from '../editor/cell-checkbox'
 import {
   BetweenHorizontalEnd,
   BetweenHorizontalStart,
@@ -196,6 +197,9 @@ export class Ribbon {
     tabRow.append(fileTab)
 
     const run = (fn: (e: Editor) => void) => (e: Editor | null) => e && fn(e)
+    // In a table cell, Checklist adds or removes a cell checkbox (saved as [ ] / [x]).
+    const checklist = run((e) => void (e.can().toggleCellCheckbox() ? e.chain().focus().toggleCellCheckbox().run() : e.chain().focus().toggleTaskList().run()))
+    const checklistActive = (e: Editor) => e.isActive('taskList') || inCheckboxCell(e.state)
     const chain = (fn: (c: ReturnType<Editor['chain']>) => ReturnType<Editor['chain']>) =>
       run((e) => fn(e.chain().focus()).run())
     // Real cut/copy/paste through the main process (execCommand('paste') is blocked), so
@@ -251,7 +255,7 @@ export class Ribbon {
           [
             { icon: List, label: 'Bullets', title: `Bullets (${mod}Shift+L)`, run: chain((c) => c.toggleBulletList()), active: (e) => e.isActive('bulletList') },
             { icon: ListOrdered, label: 'Numbering', title: `Numbering (${mod}Shift+7)`, run: chain((c) => c.toggleOrderedList()), active: (e) => e.isActive('orderedList') },
-            { icon: ListTodo, label: 'Checklist', title: `Checklist (${mod}Shift+9)`, run: chain((c) => c.toggleTaskList()), active: (e) => e.isActive('taskList') }
+            { icon: ListTodo, label: 'Checklist', title: `Checklist (${mod}Shift+9)`, run: checklist, active: checklistActive }
           ],
           [
             {
@@ -316,7 +320,7 @@ export class Ribbon {
             { icon: SquareCode, label: 'Code Block', title: 'Code block (type ``` then space)', size: 'large', run: chain((c) => c.toggleCodeBlock()), active: (e) => e.isActive('codeBlock') },
             { icon: TextQuote, label: 'Quote', size: 'large', run: chain((c) => c.toggleBlockquote()), active: (e) => e.isActive('blockquote') },
             { icon: Minus, label: 'Horizontal Line', title: 'Horizontal line (type --- )', size: 'large', run: chain((c) => c.setHorizontalRule()) },
-            { icon: ListTodo, label: 'Checklist', size: 'large', run: chain((c) => c.toggleTaskList()), active: (e) => e.isActive('taskList') }
+            { icon: ListTodo, label: 'Checklist', size: 'large', run: checklist, active: checklistActive }
           ]
         ]
       },

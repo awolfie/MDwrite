@@ -202,6 +202,7 @@ pre code { background: none; padding: 0; border-radius: 0; }
 table { border-collapse: collapse; margin: 0 0 8pt; }
 th, td { border: 1px solid #bfbfbf; padding: 4pt 6pt; vertical-align: top; }
 th { background: #f2f2f2; font-weight: 600; }
+input.cell-checkbox { margin: 0 4pt 0 0; vertical-align: middle; }
 hr { border: 0; border-top: 1px solid #bfbfbf; margin: 12pt 0; }
 a { color: #0563c1; }
 img { max-width: 100%; }

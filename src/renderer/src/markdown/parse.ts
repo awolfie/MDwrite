@@ -382,6 +382,9 @@ function parseInline(schema: Schema, tokens: Token[]): PMNode[] {
       case 'math_inline':
         out.push(n.mathInline.create({ latex: t.content }, null, marks))
         break
+      case 'cell_checkbox':
+        out.push(n.cellCheckbox.create({ checked: !!t.meta?.checked }))
+        break
       case 'footnote_ref':
         out.push(n.footnoteReference.create({ label: t.meta?.label }, null, marks))
         break

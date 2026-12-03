@@ -3,10 +3,12 @@ import footnote from 'markdown-it-footnote'
 import type { MarkdownIt as Md, StateBlock } from 'markdown-it'
 import { alertsPlugin } from './alerts'
 import { mathPlugin } from './math'
+import { cellCheckboxPlugin } from './cell-checkbox'
 
 /**
  * The single Markdown dialect used everywhere: CommonMark plus the GFM extensions
- * MDwrite supports (tables, strikethrough, autolinks, footnotes, math) and GitHub alerts. Raw HTML
+ * MDwrite supports (tables, strikethrough, autolinks, footnotes, math), GitHub alerts and
+ * checkboxes at the start of table cells (see cell-checkbox.ts). Raw HTML
  * is allowed so that existing files containing it survive a round trip untouched.
  */
 export function createMarkdownIt() {
@@ -15,6 +17,7 @@ export function createMarkdownIt() {
   md.use(alertsPlugin)
   md.use(footnotesPlugin)
   md.use(mathPlugin)
+  md.use(cellCheckboxPlugin)
   return md
 }
 

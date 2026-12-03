@@ -755,3 +755,13 @@ li.ProseMirror-selectednode::after {
   max-width: 100%;
   height: auto;
 }
+
+/* Checkbox at the start of a table cell (saved as [ ] / [x]). */
+.ProseMirror .md-cell-checkbox {
+  width: 14px;
+  height: 14px;
+  margin: 0 2px 0 0;
+  vertical-align: -2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}

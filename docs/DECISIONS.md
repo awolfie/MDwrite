@@ -151,6 +151,25 @@ The core promise: *opening and saving a file never corrupts it, and doesn't refo
   The scheme is CORS-enabled and sends `Access-Control-Allow-Origin: *`, so the renderer can
   `fetch()` a picture into a canvas without tainting it (needed for picture editing).
 
+## Checkboxes in table cells
+
+- GFM has checkboxes only in list items, and a table cell holds inline content only, so on
+  GitHub `| [x] |` is text. It's still the usual way to write a test matrix, so MDwrite shows
+  `[ ]` / `[x]` at the very start of a cell as a clickable checkbox (`cellCheckbox`, an inline
+  atom) and writes it back the same way. Everything else stays text: `\[x]`, `[x]` later in
+  the cell, `[x]y`, or a `[x]` that is a reference link.
+- A markdown-it core rule (`markdown/cell-checkbox.ts`) recognises it, so the editor and
+  HTML/PDF export agree; export draws a disabled checkbox. It also accepts `- [x]`, which 0.4.0
+  and earlier wrote after TipTap turned `[x] ` in a cell into a task list. Untouched tables are
+  still written verbatim.
+- Typing in a cell (`editor/cell-checkbox.ts`, priority 1000 so it runs before the list rules):
+  `[ ] ` / `[x] ` at the start of the cell makes a checkbox; the other block shortcuts (`- `,
+  `1. `, `# `, `> `, `---`, ```` ``` ````, `[!NOTE] `) are typed as text, because a list,
+  heading or quote in a cell is saved as text and reopens as text. Checklist (ribbon,
+  Ctrl+Shift+9) in a cell adds or removes the cell checkbox.
+- A cell starting with `- ` is still written `\- ` (as before), which also keeps a typed
+  `- [x]` as text.
+
 ## GitHub alerts
 
 - One markdown-it plugin (`markdown/alerts.ts`) recognises alerts exactly as GitHub does: a

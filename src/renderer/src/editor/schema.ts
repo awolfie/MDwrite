@@ -17,6 +17,7 @@ import { Table, TableRow, TableHeader, TableCell } from '@tiptap/extension-table
 import type { Node as PMNode } from '@tiptap/pm/model'
 import { Plugin, TextSelection } from '@tiptap/pm/state'
 import { previewHasContent, renderHtmlPreview } from './html-preview'
+import { CellCheckbox, TableCellTyping } from './cell-checkbox'
 
 /** Raw HTML block from the source file, kept verbatim. */
 export const HtmlBlock = Node.create({
@@ -421,6 +422,8 @@ export function schemaExtensions(options: SchemaOptions = {}): AnyExtension[] {
     }),
     TaskList,
     TaskItem.configure({ nested: true }),
+    CellCheckbox,
+    TableCellTyping,
     Table.configure({ resizable: false, allowTableNodeSelection: true }),
     TableRow,
     TableHeader.extend({

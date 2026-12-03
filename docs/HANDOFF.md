@@ -1,7 +1,7 @@
 # Handoff: state of the work
 
 For a new session picking this up. Read this, then `docs/DECISIONS.md`. `README.md` has build
-steps. Last updated 2026-10-28.
+steps. Last updated 2026-12-03.
 
 ## Environment notes
 
@@ -31,11 +31,12 @@ steps. Last updated 2026-10-28.
 | Minimal escaping of edited paragraphs | Done | `tests/escaping.test.ts`, CommonMark suite |
 | Paste from code editors (VS, VS Code); ribbon Paste button | Done | `tests/paste-clean.test.ts`, smoke test (VS-style clipboard) |
 | About box, third-party licenses (generated at build time) | Done | `tests/third-party-licenses.test.ts`, smoke test |
+| Checkboxes in table cells; block shortcuts stay text in cells | Done | `tests/cell-checkbox.test.ts`, checked in the built app |
 | README, DECISIONS, DEVLOG | Done | |
 
 Run everything:
 ```
-npm test            # ~380 unit tests
+npm test            # ~420 unit tests
 npm run typecheck
 npm run build
 npm run smoke       # launches the built app; xvfb-run -a on headless Linux

@@ -250,3 +250,15 @@ image file names have spaces replaced by `-`.
   Esc shortcut closed the File tab even with a dialog on top; it now leaves that to the dialog,
   and dialogs give focus back when they close. File-page buttons got an outline.
 - Released as 0.4.0 (a new feature). Full unit and smoke runs pass.
+
+## 2026-12-02 — Checkboxes in table cells (0.5.0)
+
+- User report: `[ ]` in a table cell showed as brackets until a space was typed, then became a
+  checkbox. That was TipTap's TaskItem input rule making a task list inside the cell, which
+  MDwrite saved as `| - [x] |` and which reopened as text. The user wants checkboxes in a
+  test-matrix table, so they are now a feature (DECISIONS "Checkboxes in table cells").
+- `markdown/cell-checkbox.ts` (markdown-it rule, shared with export), `editor/cell-checkbox.ts`
+  (node, typing guard, `toggleCellCheckbox`); the ribbon's Checklist uses it in a cell.
+- Verified: `tests/cell-checkbox.test.ts` (12 tests: reading, writing, legacy `- [x]`, escapes,
+  export HTML, typing in cells, Checklist), all 420 unit tests, and a run of the built app that
+  opens a table with both forms, clicks a box, types `[x] ` and `- ` in cells and saves.
