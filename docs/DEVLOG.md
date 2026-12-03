@@ -262,3 +262,13 @@ image file names have spaces replaced by `-`.
 - Verified: `tests/cell-checkbox.test.ts` (12 tests: reading, writing, legacy `- [x]`, escapes,
   export HTML, typing in cells, Checklist), all 420 unit tests, and a run of the built app that
   opens a table with both forms, clicks a box, types `[x] ` and `- ` in cells and saves.
+
+## 2026-12-03 — GitHub Actions on Node 24
+
+- The v0.5.0 release run warned that actions/checkout, setup-node and upload-artifact @v4 run on
+  the deprecated Node 20. Moved both workflows to @v7 (all three declare `node24`). The breaking
+  changes since v4 don't apply: setup-node already sets `cache: npm`, and no step pushes with the
+  git credentials checkout stores (now in a separate file).
+- The same run's macOS build failed only because no GitHub runner picked it up (capacity), so
+  v0.5.0 stayed a draft with the Windows and Linux installers attached.
+- Not released: it goes out with the next fix.

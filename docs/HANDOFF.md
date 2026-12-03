@@ -24,7 +24,7 @@ steps. Last updated 2026-12-03.
 | Paste cleaner (Word/Google Docs/web) | Done | `tests/paste-clean.test.ts`; not tried with a real Word clipboard |
 | Export HTML renderer | Done | `tests/export.test.ts` |
 | Find & replace (current match centred in the window) | Done | `tests/find-replace.test.ts` + smoke; centring checked by hand in the built app |
-| CI (typecheck, tests, build, xvfb smoke, installers) and release workflow | Running on GitHub | v0.1.0 released. The last pushed commit (135742c) failed one smoke check (Table tab, a timing race), fixed locally since; not yet pushed |
+| CI (typecheck, tests, build, xvfb smoke, installers) and release workflow | Running on GitHub | Releases up to v0.5.0. Actions on v7 (Node 24) since 2026-12-03; not yet run with them. The v0.5.0 macOS build was never picked up by a GitHub runner, so that release is still a draft (Windows and Linux installers attached): re-run the failed job or publish the draft |
 | Picture editing (crop, rotate 90°, resize, reset, alt text) | Done | `tests/image-recipe.test.ts`, `tests/image-edit-main.test.ts`, smoke test |
 | GitHub alerts | Done | `tests/alerts.test.ts`, smoke test |
 | GitHub extras: raw HTML shown like GitHub, sub/sup/kbd, footnotes, math (KaTeX), Mermaid | Done | `tests/html-preview.test.ts`, `footnotes`, `math`, `math-editor`, `export` tests; smoke test opens an extras file |
@@ -44,8 +44,9 @@ npm run smoke       # launches the built app; xvfb-run -a on headless Linux
 
 ## Known gaps / next steps (in rough priority order)
 
-1. **Push and get CI green on all three OSes.** Several commits are local only. GitHub also warns
-   that actions/checkout@v4, setup-node@v4 and upload-artifact@v4 run on deprecated Node 20.
+1. **Check CI on all three OSes with the v7 actions** (checkout, setup-node, upload-artifact), which
+   replaced v4 to get off the deprecated Node 20 runtime. The release workflow first runs with them
+   at the next tag.
 2. **Exercise print / PDF / HTML export in the real app.** They need a save dialog; the smoke test
    could stub `dialog.showSaveDialog` via `app.evaluate` in the main process.
 3. **Images when "Save As" moves a document to another folder**: relative image paths are not
