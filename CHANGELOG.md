@@ -3,6 +3,10 @@
 The release workflow copies the section for each version to the top of its GitHub release notes, which is
 the page MDwrite's "What's new" button opens after an update.
 
+## 0.5.1
+
+- **Pictures and links that start with `/`** (such as `![Logo](/resources/logo.png)`) now work in documents inside a git repository: they start from the repository's top folder, as on GitHub. Before, MDwrite looked for them at the top of the disk. This covers printing, PDF and HTML export too.
+
 ## 0.5.0
 
 - **Checkboxes in tables:** a table cell that starts with `[ ]` or `[x]` shows a checkbox you can click. Type `[ ] ` or `[x] ` at the start of a cell, or use **Checklist** there. It is saved as `[ ]` / `[x]` (GitHub shows that as text), and exported HTML and PDF show checkboxes.

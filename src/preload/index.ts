@@ -44,6 +44,7 @@ const api: MdwriteApi = {
   appVersion: () => ipcRenderer.invoke(IPC.appVersion),
   watchFiles: (paths) => ipcRenderer.send(IPC.watchFiles, paths),
   readDisk: (path) => ipcRenderer.invoke(IPC.readDisk, path),
+  repoInfo: (path) => ipcRenderer.invoke(IPC.repoInfo, path),
   getInitialFiles: () => ipcRenderer.invoke(IPC.getInitialFiles),
   pathForFile: (file) => webUtils.getPathForFile(file),
 

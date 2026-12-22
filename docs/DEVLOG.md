@@ -272,3 +272,13 @@ image file names have spaces replaced by `-`.
 - The same run's macOS build failed only because no GitHub runner picked it up (capacity), so
   v0.5.0 stayed a draft with the Windows and Linux installers attached.
 - Not released: it goes out with the next fix.
+
+## 2026-12-22 — Pictures and links from the top of the repository (0.5.1)
+
+- User report: `![Logo](/resources/logo.png)` in a repository showed as a broken picture.
+  Not the subfolder: the leading `/` was taken as an absolute path (`C:\resources\…`). Links and
+  print/PDF had the same problem. See DECISIONS "Images".
+- `repoInfo()` in `main/fs-utils.ts`, `fromRepoRoot()` in `util/path.ts`, used by `imagePath()`,
+  `openLink()` and `export/document-html.ts`.
+- Verified: `tests/repo-paths.test.ts`, a new smoke-test check, and the reported document in the
+  built app, where the logo shows in the editor and in the print preview.

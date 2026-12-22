@@ -365,6 +365,8 @@ try {
 // GitHub extras in a file of their own: raw HTML rendered like GitHub, sub/sup/kbd.
 const extras = path.join(work, 'extras.md')
 fs.writeFileSync(path.join(work, 'other.md'), '# Other\n\nIntro.\n\n## Part two\n\nText.\n')
+// Makes the folder a git repository, so /images/pic.png means the picture in it, as on GitHub.
+fs.mkdirSync(path.join(work, '.git'))
 fs.writeFileSync(
   extras,
   '# Extras\n\nFirst paragraph.\n\n<br>\n\n' +
@@ -374,6 +376,7 @@ fs.writeFileSync(
     'A claim[^1].\n\nEuler: $e^{i\\pi} + 1 = 0$.\n\n' +
     'Links: [site](https://example.com/page), [jump](#extras), [other](other.md#part-two), [pic](images/pic.png).\n\n$$\n\\int_0^1 x\\,dx = \\frac{1}{2}\n$$\n\n' +
     '```mermaid\nflowchart LR\n  A[Write] --> B[Save]\n```\n\n' +
+    '![Root](/images/pic.png)\n\n' +
     '[^1]: The source.\n'
 )
 let app3
@@ -399,6 +402,10 @@ try {
   check(
     await doc.locator('.md-html img').evaluate((img) => img.complete && img.naturalWidth > 0 && img.getAttribute('width') === '64'),
     'HTML <img width> loads from the document folder'
+  )
+  check(
+    await doc.locator('.md-image img[alt="Root"]').evaluate((img) => img.complete && img.naturalWidth > 0),
+    'a picture path starting with / loads from the top of the git repository'
   )
   check((await doc.locator('.md-raw', { hasText: '<!-- a comment -->' }).count()) === 1, 'an HTML comment stays visible as a chip')
   check(

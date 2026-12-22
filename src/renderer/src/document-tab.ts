@@ -2,11 +2,11 @@
 
 import type { Editor } from '@tiptap/core'
 import type { Node as PMNode } from '@tiptap/pm/model'
-import { pathToAssetUrl } from '../../shared/ipc'
+import { pathToAssetUrl, type RepoInfo } from '../../shared/ipc'
 import { createEditor, loadMarkdown, type EditorHooks } from './editor/create-editor'
 import { parseMarkdown, serializeMarkdown, type SourceInfo } from './markdown'
 import { TextSelection } from '@tiptap/pm/state'
-import { basename, dirname, isAbsolute, join } from './util/path'
+import { basename, dirname, fromRepoRoot, isAbsolute, join } from './util/path'
 import { h } from './ui/dom'
 
 let untitledCounter = 0
@@ -21,6 +21,8 @@ export interface DocumentInit {
   markdown: string
   eol?: '\n' | '\r\n'
   bom?: boolean
+  /** The git repository the file is in, which `/paths` in the document start from. */
+  repo?: RepoInfo | null
   /** Restored from crash recovery: content differs from the file on disk. */
   dirty?: boolean
   title?: string
@@ -35,6 +37,7 @@ export class DocumentTab {
   untitledName: string
   eol: '\n' | '\r\n'
   bom: boolean
+  repo: RepoInfo | null
   /**
    * The file's text as MDwrite last read or wrote it (line endings normalised), to tell a real
    * change by another program from MDwrite's own save. Null when unknown (e.g. recovered).
@@ -53,6 +56,7 @@ export class DocumentTab {
     this.untitledName = init.title ?? `Document${++untitledCounter}`
     this.eol = init.eol ?? '\n'
     this.bom = init.bom ?? false
+    this.repo = init.repo ?? null
     this.page = h('div.page')
     this.host = h('div.editor-host', { 'data-tab': this.id }, this.page)
     this.editor = createEditor(
@@ -134,9 +138,10 @@ export class DocumentTab {
   /** Absolute file path for a local image src, or null for web/data images or unresolvable ones. */
   imagePath(src: string): string | null {
     if (!src || /^(https?|data|blob):/i.test(src)) return null
-    let decoded = src
+    const local = fromRepoRoot(src, this.repo)
+    let decoded = local
     try {
-      decoded = decodeURI(src)
+      decoded = decodeURI(local)
     } catch {
       // Keep as written.
     }

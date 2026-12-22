@@ -34,6 +34,7 @@ export const IPC = {
   appVersion: 'app:version',
   watchFiles: 'file:watch',
   readDisk: 'file:read-disk',
+  repoInfo: 'file:repo-info',
   getInitialFiles: 'app:initial-files',
 
   // main -> renderer (webContents.send)
@@ -43,6 +44,17 @@ export const IPC = {
   beforeClose: 'window:before-close'
 } as const
 
+/**
+ * The git repository a document is in. On GitHub a path starting with `/` in a document is
+ * relative to the top of the repository, not to the disk.
+ */
+export interface RepoInfo {
+  /** From the document's folder up to the repository's: `''`, `'../'`, `'../../'`... */
+  up: string
+  /** Names of the files and folders at the top of the repository. */
+  entries: string[]
+}
+
 export interface OpenedFile {
   path: string
   /** File content decoded as UTF-8, with any BOM removed. */
@@ -51,6 +63,8 @@ export interface OpenedFile {
   bom: boolean
   /** Line ending style detected in the file. */
   eol: '\n' | '\r\n'
+  /** The git repository the file is in, or null. */
+  repo: RepoInfo | null
 }
 
 export interface WriteOptions {
@@ -233,6 +247,8 @@ export interface MdwriteApi {
   watchFiles(paths: string[]): void
   /** A file's current text (BOM removed), or null if it doesn't exist. Doesn't affect recent files. */
   readDisk(path: string): Promise<string | null>
+  /** The git repository the file at `path` is in, or null. */
+  repoInfo(path: string): Promise<RepoInfo | null>
   /** A watched file changed or was deleted on disk (possibly by MDwrite's own save). */
   onDiskChanged(callback: (change: DiskChange) => void): void
   /** Files passed on the command line / via the OS at launch. */

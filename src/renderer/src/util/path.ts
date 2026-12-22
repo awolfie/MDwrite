@@ -1,5 +1,7 @@
 // Minimal path helpers for the renderer (no Node APIs here). Handles / and \ separators.
 
+import type { RepoInfo } from '../../../shared/ipc'
+
 export function basename(p: string): string {
   return p.replace(/[\\/]+$/, '').split(/[\\/]/).pop() ?? p
 }
@@ -36,4 +38,23 @@ export function relativeInside(base: string, p: string): string | null {
   const b = norm(base)
   const q = norm(p)
   return key(q).startsWith(key(b) + '/') ? q.slice(b.length + 1) : null
+}
+
+/**
+ * A link or picture path starting with `/` means "from the top of the repository" on GitHub.
+ * Returns it relative to the document's folder instead (`/docs/a.png` -> `../docs/a.png`).
+ * Anything else comes back unchanged, including `/home/me/a.png`: only paths whose first
+ * part exists at the top of the repository count, since MDwrite itself writes absolute paths
+ * for pictures in unsaved documents.
+ */
+export function fromRepoRoot(target: string, repo: RepoInfo | null | undefined): string {
+  const first = /^\/([^\\/?#]+)/.exec(target)?.[1]
+  if (!repo || !first) return target
+  let name = first
+  try {
+    name = decodeURIComponent(first)
+  } catch {
+    // Keep as written.
+  }
+  return repo.entries.includes(name) ? repo.up + target.slice(1) : target
 }

@@ -1,5 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { promises as fs, statSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
+import type { RepoInfo } from '../shared/ipc'
 
 /**
  * Writes `data` to `target` via a temp file in the same directory followed by a
@@ -36,5 +38,17 @@ export async function pathExists(path: string): Promise<boolean> {
     return true
   } catch {
     return false
+  }
+}
+
+/** The git repository `file` is in, or null. `.git` is a file in worktrees and submodules. */
+export async function repoInfo(file: string): Promise<RepoInfo | null> {
+  const folder = dirname(resolve(file))
+  for (let dir = folder; ; dir = dirname(dir)) {
+    if (await pathExists(join(dir, '.git'))) {
+      const up = relative(dir, folder).split(/[\\/]/).filter(Boolean).map(() => '../').join('')
+      return fs.readdir(dir).then((entries) => ({ up, entries }), () => null)
+    }
+    if (dirname(dir) === dir) return null
   }
 }

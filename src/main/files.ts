@@ -18,14 +18,14 @@ import {
   showSaveDialog
 } from './dialogs'
 import { openExternalSafe } from './external'
-import { atomicWrite } from './fs-utils'
+import { atomicWrite, repoInfo } from './fs-utils'
 import { imageEditInfo, saveEditedImage } from './image-edit'
 
 export async function readOpenedFile(path: string): Promise<OpenedFile> {
   const buf = await fs.readFile(path)
   const bom = buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf
   const content = buf.toString('utf8', bom ? 3 : 0)
-  return { path, content, bom, eol: content.includes('\r\n') ? '\r\n' : '\n' }
+  return { path, content, bom, eol: content.includes('\r\n') ? '\r\n' : '\n', repo: await repoInfo(path) }
 }
 
 async function writeTextFile(path: string, content: string, options?: WriteOptions): Promise<void> {
@@ -118,6 +118,8 @@ export function registerFileIpc(): void {
     rememberDirectory(path)
     return file
   })
+
+  ipcMain.handle(IPC.repoInfo, (_e, path: string) => repoInfo(String(path)))
 
   ipcMain.handle(IPC.writeFile, async (_e, path: string, content: string, options?: WriteOptions) => {
     await writeTextFile(path, content, options)

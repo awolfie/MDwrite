@@ -150,6 +150,14 @@ The core promise: *opening and saving a file never corrupts it, and doesn't refo
   only), because pages served from the dev server or `file://` can't load arbitrary local files.
   The scheme is CORS-enabled and sends `Access-Control-Allow-Origin: *`, so the renderer can
   `fetch()` a picture into a canvas without tainting it (needed for picture editing).
+- **Paths starting with `/`** mean "from the top of the repository" on GitHub, for pictures and
+  links. The main process finds the nearest folder with a `.git` (folder or file) and sends its
+  top-level names with each opened file (`RepoInfo`). `fromRepoRoot()` turns `/docs/a.png` into a
+  path relative to the document, but only if `docs` is one of those names: MDwrite itself writes
+  absolute paths such as `/home/me/a.png` for pictures in unsaved documents on macOS and Linux.
+  The names are read when the file is opened or saved under a new name, so a top-level folder
+  added later counts after reopening. Outside a repository nothing changes. Print, PDF and HTML
+  export rewrite picture paths the same way; the Markdown file itself is never changed.
 
 ## Checkboxes in table cells
 

@@ -22,7 +22,7 @@ import { Ribbon } from './ui/ribbon'
 import { aboutDialog, licensesDialog, type AboutInfo } from './ui/about-dialog'
 import { Backstage, FindBar, NoticeBar, StatusBar, infoDialog, promptDialog } from './ui/panels'
 import { debounce, h, toast } from './ui/dom'
-import { basename, isAbsolute, join, relativeInside, stripExtension } from './util/path'
+import { basename, fromRepoRoot, isAbsolute, join, relativeInside, stripExtension } from './util/path'
 
 const api = window.mdwrite
 const isMac = api.platform === 'darwin'
@@ -145,9 +145,10 @@ export class App {
         [
           {
             label: 'Open recovered',
-            run: () => {
+            run: async () => {
               for (const r of recovered) {
-                this.addTab({ path: r.path, markdown: r.markdown, dirty: true, title: r.title })
+                const repo = r.path ? await api.repoInfo(r.path).catch(() => null) : null
+                this.addTab({ path: r.path, markdown: r.markdown, dirty: true, title: r.title, repo })
                 void api.recoveryRemove(r.id)
               }
             }
@@ -431,7 +432,7 @@ export class App {
       else toast(`MDwrite can't open links like ${link}`)
       return
     }
-    let [target, fragment] = [link.replace(/[?#].*$/, ''), /#(.*)$/.exec(link)?.[1] ?? '']
+    let [target, fragment] = [fromRepoRoot(link.replace(/[?#].*$/, ''), tab.repo), /#(.*)$/.exec(link)?.[1] ?? '']
     if (/^file:/i.test(target)) target = target.replace(/^file:\/\/(\/(?=[a-z]:))?/i, '')
     try {
       target = decodeURI(target)
@@ -484,7 +485,7 @@ export class App {
         continue
       }
       const pristine = this.tabs.length === 1 && this.tabs[0].isPristineUntitled ? this.tabs[0] : null
-      this.addTab({ path: f.path, markdown: f.content, eol: f.eol, bom: f.bom })
+      this.addTab({ path: f.path, markdown: f.content, eol: f.eol, bom: f.bom, repo: f.repo })
       if (pristine) void this.closeTab(pristine)
       void api.recentAdd(f.path)
     }
@@ -549,6 +550,7 @@ export class App {
     this.renderTabBar()
     this.updateTitle()
     if (!quiet) toast(`Saved ${tab.title}`)
+    if (renamed) tab.repo = await api.repoInfo(path).catch(() => null)
     return true
   }
 
@@ -709,6 +711,7 @@ export class App {
       title: stripExtension(t.title),
       mode,
       baseDir: t.baseDir,
+      repo: t.repo,
       pageSize: mode === 'print' ? (page.pageSize.toLowerCase() as 'letter' | 'a4' | 'legal') : 'auto',
       landscape: mode === 'print' && page.landscape,
       diagrams

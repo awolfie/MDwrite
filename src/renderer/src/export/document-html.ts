@@ -5,7 +5,9 @@
 // calls printToPDF / print. This runs in the renderer: no Node APIs.
 
 import type { StateCore } from 'markdown-it'
+import type { RepoInfo } from '../../../shared/ipc'
 import { createMarkdownIt } from '../markdown/markdown-it'
+import { fromRepoRoot } from '../util/path'
 
 export interface DocumentHtmlOptions {
   title: string
@@ -13,6 +15,8 @@ export interface DocumentHtmlOptions {
   mode: 'export' | 'print'
   /** Absolute directory of the .md file; emitted as <base href> in print mode only. Null if unsaved. */
   baseDir?: string | null
+  /** The git repository the .md file is in; `/paths` to pictures start from its top folder. */
+  repo?: RepoInfo | null
   /** Only influences @page size in print mode; default 'auto' (omit size). */
   pageSize?: 'letter' | 'a4' | 'legal' | 'auto'
   /** Print mode only: landscape pages. */
@@ -293,6 +297,21 @@ a[href]::after { content: none; }
 `
 }
 
+/**
+ * Pictures given from the top of the repository, made relative to the document like any other.
+ * Works on the final HTML to cover both `![]()` and `<img>` (a literal `<img` in text is escaped).
+ */
+function repoPictures(html: string, repo: RepoInfo | null | undefined): string {
+  if (!repo) return html
+  return html.replace(
+    /(<img\s(?:[^>]*?\s)?src\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi,
+    (_m, before: string, dq?: string, sq?: string, bare?: string) => {
+      const quote = sq !== undefined ? "'" : '"'
+      return before + quote + fromRepoRoot(dq ?? sq ?? bare ?? '', repo) + quote
+    }
+  )
+}
+
 export function renderDocumentHtml(markdown: string, options: DocumentHtmlOptions): string {
   const { yaml, body } = splitFrontMatter(markdown)
   const print = options.mode === 'print'
@@ -311,7 +330,7 @@ export function renderDocumentHtml(markdown: string, options: DocumentHtmlOption
     base +
     `<style>${css}</style>` +
     '</head><body>' +
-    `<article class="markdown-body">${md.render(body, { diagrams: options.diagrams })}</article>` +
+    `<article class="markdown-body">${repoPictures(md.render(body, { diagrams: options.diagrams }), options.repo)}</article>` +
     '</body></html>\n'
   )
 }
